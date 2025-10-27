@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Clash Royale Lite</title>
+  <style>
+    body { margin:0; font-family:sans-serif; background:#e0e0e0; }
+    #game { width:100%; height:500px; position:relative; background:#a0d8ef; overflow:hidden; }
+    .tower { position:absolute; width:60px; height:100px; background:#8b4513; color:white; text-align:center; padding-top:10px; font-weight:bold; }
+    #playerTower { left:10px; bottom:10px; }
+    #botTower { right:10px; top:10px; }
+    .troop { position:absolute; width:30px; height:30px; border-radius:50%; text-align:center; line-height:30px; font-weight:bold; }
+    .archer { background:#ffcc00; }
+    .knight { background:#999999; }
+    .fireball { background:#ff3300; }
+    #cards { text-align:center; margin-top:10px; }
+    .card { display:inline-block; margin:5px; padding:10px; background:white; border:2px solid #333; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="playerTower" class="tower">👑<br><span id="playerHP">100</span></div>
+    <div id="botTower" class="tower">🤖<br><span id="botHP">100</span></div>
+  </div>
+  <div id="cards">
+    <div class="card" onclick="deployTroop('archer')">🏹 Archer</div>
+    <div class="card" onclick="deployTroop('knight')">🛡️ Knight</div>
+    <div class="card" onclick="deployTroop('fireball')">🔥 Fireball</div>
+  </div>
+  <script>
+    let playerHP = 100;
+    let botHP = 100;
+    const game = document.getElementById("game");
+
+    function deployTroop(type) {
+      const troop = document.createElement("div");
+      troop.className = "troop " + type;
+      troop.textContent = type === "archer" ? "A" : type === "knight" ? "K" : "F";
+      troop.style.left = "80px";
+      troop.style.bottom = "120px";
+      game.appendChild(troop);
+
+      let pos = 80;
+      const interval = setInterval(() => {
+        pos += 2;
+        troop.style.left = pos + "px";
+        if (pos > 240) {
+          clearInterval(interval);
+          game.removeChild(troop);
+          botHP -= type === "archer" ? 10 : type === "knight" ? 15 : 20;
+          document.getElementById("botHP").textContent = botHP;
+          if (botHP <= 0) endGame("You win!");
+          else setTimeout(botAttack, 1000);
+        }
+      }, 30);
+    }
+
+    function botAttack() {
+      const damage = Math.floor(Math.random() * 16) + 5;
+      playerHP -= damage;
+      document.getElementById("playerHP").textContent = playerHP;
+      if (playerHP <= 0) endGame("Bot wins!");
+    }
+
+    function endGame(msg) {
+      alert(msg);
+      document.querySelectorAll(".card").forEach(card => card.onclick = null);
+    }
+  </script>
+</body>
+</html>
